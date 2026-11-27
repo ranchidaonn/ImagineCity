@@ -12,14 +12,14 @@ const CONFIG = {
   // ภาพที่ทีมวาดเอง (ห้ามใช้ภาพ AI Gen) อยู่ในโฟลเดอร์ assets/
   // "placeholder" = กล่องเทารอภาพ (ตามตำแหน่งใน storyboard) / ไม่ใส่ = ไม่มีภาพ
   ART: {
-    eye: "assets/eyes.png",            // โมชั่นลืมตาตอนเปิดเรื่อง
+    eye: "assets/eyes.PNG",            // โมชั่นลืมตาตอนเปิดเรื่อง
     scenes: {
       "ch1": "assets/city.PNG", // บทที่ 1 หน้าชื่อบท
       "ch1-text": "assets/hand.PNG", // บทที่ 1 หน้าข้อความ
       "1.1": "assets/wisp.png", // ดวงไฟปรากฏตัว
       "1.2": "assets/เลือกหยิบของ.png", // ของติดตัว
       "1.3": "assets/IMG_2038.PNG", // ทางแยกห้าสาย
-      "2.1": "assets/bridge.png",
+      "2.1": "assets/bridge.PNG",
       "2.2": "assets/เด็กร้องไห้.png",
       "2.3": "assets/IMG_2030.PNG", // ร้านเก่าแก่
 
@@ -31,7 +31,7 @@ const CONFIG = {
 
       "gate-intro": "assets/gate.png", // คัตซีนประตูหิน
       "4.1": "assets/IMG_2037.PNG", // เจอเพื่อนสี่คน
-      "4.2": "assets/roads.png",
+      "4.2": "assets/roads.PNG",
       "5.1": "assets/stage.png", // เวทีว่าง (สีเทา)
       "5.2": "assets/stagecolor.png", // เวทีที่สีเริ่มกลับมา
     },
