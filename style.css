@@ -1,0 +1,288 @@
+/* Imagine City — ตาม Storyboard: พื้นกรมท่าเต็มจอ, 1 จอ = 1 ฉาก, ออกแบบสำหรับมือถือเป็นหลัก */
+
+/* ฟอนต์
+   - FC Marshmallow Brush (Fontcraft, ใช้ฟรีสำหรับงานที่ไม่ใช่เชิงพาณิชย์): เฉพาะหัวข้อคัตซีนตัวใหญ่ (.hand)
+   - lookpeach (ฟอนต์ลูกพีช): ทุกอย่างที่เหลือ */
+@font-face {
+  font-family: "lookpeach";
+  src: url("assets/fonts/lookpeach.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "FC Marshmallow Brush";
+  src: url("assets/fonts/fc-marshmallow-brush.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --bg: #0e1526;          /* กรมท่าเข้ม */
+  --ink: #f3f5fa;
+  --ink-dim: #b9c1d3;
+  --line: rgba(255, 255, 255, .22);
+  --placeholder: #c8cfda;
+  /* พาเลตจาก Mood & Tone */
+  --pink: #e57a9b; --purple: #b591d4; --sky: #63c7f0; --olive: #8ba55e; --yellow: #fff23d;
+  --hand: "FC Marshmallow Brush", "lookpeach", sans-serif;
+  --text: "lookpeach", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.6 var(--text);
+  overflow-x: hidden;
+}
+[tabindex="-1"]:focus { outline: none; }
+
+/* ---------- แสงไล่สีกลม ๆ พื้นหลัง (จาง ๆ ลอยช้า) ----------
+   สีจากพาเลต Mood & Tone — ปรับความเข้มได้ที่ --glow-a */
+:root { --glow-a: .24; }
+body::before, body::after {
+  content: ""; position: fixed; z-index: 0; pointer-events: none;
+  width: 90vmax; height: 90vmax; border-radius: 50%;
+  filter: blur(40px);
+}
+body::before {
+  top: -45vmax; left: -40vmax;
+  background: radial-gradient(circle, rgb(229 122 155 / var(--glow-a)) 0%, rgb(181 145 212 / calc(var(--glow-a) * .6)) 35%, transparent 65%);
+  animation: drift1 38s ease-in-out infinite alternate;
+}
+body::after {
+  bottom: -50vmax; right: -45vmax;
+  background: radial-gradient(circle, rgb(99 199 240 / var(--glow-a)) 0%, rgb(181 145 212 / calc(var(--glow-a) * .6)) 35%, transparent 65%);
+  animation: drift2 46s ease-in-out infinite alternate;
+}
+@keyframes drift1 { to { transform: translate(18vw, 22vh) scale(1.12); } }
+@keyframes drift2 { to { transform: translate(-16vw, -20vh) scale(1.08); } }
+
+/* ---------- จอ (ฉาก) ---------- */
+#screen {
+  position: relative; z-index: 1;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(64px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center;
+}
+#screen.enter { animation: fadeIn .6s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+#screen.form, #screen.result { justify-content: flex-start; text-align: left; align-items: stretch; }
+
+h1, h2, h3, p { margin: 0; }
+p { color: var(--ink-dim); }
+.hand { font-family: var(--hand); font-weight: 400; }
+h1.hand { font-size: 40px; line-height: 1.35; margin: 0 0 24px; color: var(--ink); }
+h1.hand span { display: block; }
+.kicker { color: var(--ink); font-size: 18px; line-height: 1.4; font-weight: 500; margin-bottom: 6px; opacity: .85; }
+.lead { color: var(--ink); font-size: 20px; line-height: 1.6; margin: 4px 0 12px; }
+.prompt { color: var(--ink); font-size: 20px; line-height: 1.6; margin-bottom: 24px; }
+
+/* ---------- ภาพประกอบ ---------- */
+.art { display: block; width: 72%; max-width: 320px; height: auto; margin: 0 auto 24px; }
+.art.placeholder {
+  aspect-ratio: 3 / 4; width: 64%; background: var(--placeholder);
+  display: grid; place-items: center; color: #7d879b; font-size: 17px;
+}
+img.art[src*="wisp"] { width: 46%; animation: float 3.6s ease-in-out infinite; }
+img.art[src*="stage"] { width: 84%; }
+img.art[src*="result-"] { width: 62%; max-width: 260px; margin-bottom: 16px; animation: float 3.6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+/* ---------- ปุ่มลูกศรไปต่อ ---------- */
+.arrow {
+  all: unset; cursor: pointer; margin-top: 36px; padding: 10px;
+  width: 72px; height: 56px; display: grid; place-items: center;
+  transition: transform .15s;
+}
+.arrow svg { width: 64px; height: 48px; fill: #f2f2f2; filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); transition: fill .2s, filter .2s; }
+.arrow:active { transform: scale(.94); }
+.arrow:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; border-radius: 12px; }
+#screen.center .arrow { animation: nudge 2.4s ease-in-out 1.2s infinite; }
+@keyframes nudge { 0%, 80%, 100% { transform: none; } 90% { transform: translateX(6px); } }
+
+/* ---------- ตัวเลือก ---------- */
+.choices { display: grid; gap: 10px; width: 100%; }
+.choice {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+  padding: 13px 18px; min-height: 52px; border-radius: 26px;
+  border: 1px solid var(--line); color: var(--ink); font-size: 18px; line-height: 1.45; text-align: center;
+  transition: background .2s, border-color .2s, color .2s, transform .12s;
+}
+.choice:active { transform: scale(.98); }
+.choice:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.choice.picked { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* ---------- ปุ่มทั่วไป ---------- */
+.btn {
+  all: unset; box-sizing: border-box; cursor: pointer; text-align: center;
+  padding: 12px 22px; min-height: 48px; border-radius: 999px; font-size: 18px; font-weight: 500;
+  background: var(--ink); color: var(--bg);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.btn:active { transform: scale(.98); }
+.btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.btn.big { width: 100%; margin-top: 12px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.link { background: none; padding: 6px 4px; min-height: 0; color: var(--ink-dim); text-decoration: underline; font-size: 17px; font-weight: 400; }
+
+/* ---------- Hover: เอาเมาส์ชี้แล้วเปลี่ยนสี ให้รู้ว่ากดได้ (เฉพาะอุปกรณ์ที่มีเมาส์) ---------- */
+@media (hover: hover) {
+  .arrow:hover svg { fill: var(--yellow); filter: drop-shadow(0 0 10px rgba(255, 242, 61, .55)); }
+  .arrow:hover { transform: translateX(4px); }
+  .choice:hover { border-color: var(--yellow); background: rgba(255, 242, 61, .1); }
+  .choice.picked:hover { background: var(--ink); border-color: var(--ink); }
+  .btn:hover { background: var(--yellow); color: var(--bg); }
+  .btn.ghost:hover { background: rgba(255,255,255,.08); color: var(--yellow); border-color: var(--yellow); }
+  .btn.link:hover, .topback:hover { color: var(--yellow); background: none; }
+  .chip:not([disabled]):hover { border-color: var(--yellow); color: var(--ink); }
+  .chip[aria-pressed=true]:hover { color: var(--bg); }
+}
+
+/* ---------- แถบความคืบหน้า (ชิดขอบบนสุด) + ปุ่มย้อนกลับมุมบนซ้าย ---------- */
+#progress { position: fixed; top: 0; left: 0; right: 0; z-index: 7; height: 4px; background: rgba(255,255,255,.1); }
+#progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--purple), var(--sky), var(--olive), var(--yellow)); transition: width .6s; }
+.topback {
+  all: unset; cursor: pointer; position: fixed; z-index: 6;
+  top: calc(12px + env(safe-area-inset-top)); left: 12px;
+  padding: 6px 12px; border-radius: 999px; font-size: 17px; color: var(--ink-dim);
+  background: rgba(14, 21, 38, .88); /* กันตัวหนังสือซ้อนตอนเลื่อนฟอร์ม */
+  transition: color .2s;
+}
+.topback:focus-visible { outline: 2px solid var(--yellow); }
+
+/* ---------- โมชั่นลืมตา (หน้า intro) ---------- */
+.eye { width: 100%; }
+.eye img { width: 100%; display: block; animation: eyeOpen 3.4s ease-in-out forwards; }
+@keyframes eyeOpen {
+  0%   { clip-path: inset(50% 0 50% 0); opacity: 0; }
+  12%  { clip-path: inset(44% 0 44% 0); opacity: 1; }
+  24%  { clip-path: inset(50% 0 50% 0); }
+  44%  { clip-path: inset(22% 0 26% 0); }
+  54%  { clip-path: inset(50% 0 50% 0); }
+  74%  { clip-path: inset(0 0 0 0); transform: scale(1); opacity: 1; }
+  88%  { clip-path: inset(0 0 0 0); transform: scale(1.04); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); transform: scale(1.25); opacity: 0; }
+}
+
+/* ---------- ฟอร์มบัตรผ่าน ---------- */
+.field { margin-bottom: 20px; }
+.field[hidden] { display: none; }
+.field > label, .field > .label { display: block; color: var(--ink); font-weight: 500; margin-bottom: 8px; }
+input[type=text], input[type=email], input[type=tel] {
+  width: 100%; padding: 12px 14px; border-radius: 12px; font: inherit; font-size: 18px; /* 16px ขึ้นไป กัน iOS ซูม */
+  color: var(--ink); background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.4);
+}
+input::placeholder { color: rgba(255,255,255,.55); }
+input:focus { outline: none; border-color: var(--yellow); background: rgba(255,255,255,.14); }
+.other-input { margin-top: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  all: unset; cursor: pointer; padding: 7px 14px; border-radius: 999px; font-size: 17px;
+  border: 1px solid var(--line); color: var(--ink-dim); transition: border-color .2s, color .2s;
+}
+.chip[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.chip[disabled] { opacity: .35; }
+.news { margin: 8px 0 12px; padding: 18px 16px 10px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.news h3 { font-size: 20px; margin: 0 0 14px; color: var(--ink); }
+.modal .news { border: none; padding: 0; background: none; }
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 17px; color: var(--ink); margin: 4px 0; cursor: pointer; }
+.consent input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--pink); flex: none; }
+.privacy-link { margin-left: 32px; }
+
+/* ---------- ผลลัพธ์ ---------- */
+#fx { position: fixed; inset: 0; z-index: 5; pointer-events: none; width: 100%; height: 100%; }
+.result-head { text-align: center; }
+.result-head h1.hand { font-size: 38px; margin: 4px 0 8px; }
+.result-badge {
+  width: 104px; height: 104px; margin: 0 auto 14px; border-radius: 50%;
+  box-shadow: 0 0 46px rgba(255,255,255,.25); animation: pop .8s cubic-bezier(.2,1.6,.4,1);
+}
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.match { color: var(--ink); text-align: center; margin-bottom: 4px; }
+.match b { font-weight: 600; }
+.desc { color: var(--ink-dim); text-align: center; margin-top: 10px; }
+.result-part { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.result-part h3 { font-size: 20px; margin: 0 0 10px; color: var(--ink); }
+.careers { display: flex; flex-wrap: wrap; gap: 6px; }
+.career { padding: 5px 10px; border-radius: 10px; font-size: 17px; background: rgba(255,255,255,.08); color: var(--ink); }
+.career.top { font-weight: 600; color: var(--bg); }
+.career.top::before { content: "★ "; }
+.major-tag { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 17px; font-weight: 500; color: var(--bg); }
+.outro { text-align: center; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.outro-title { color: var(--ink); font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+
+/* ---------- Modal / Toast ---------- */
+.modal { position: fixed; inset: 0; z-index: 10; background: rgba(5, 8, 20, .72); display: flex; align-items: flex-end; justify-content: center; }
+#privacy { z-index: 12; }
+.modal[hidden] { display: none; }
+.modal-box {
+  width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto;
+  background: #1a2338; border-radius: 20px 20px 0 0;
+  padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
+  animation: sheet .3s ease;
+}
+.modal-box h2 { font-size: 26px; margin-bottom: 12px; }
+.modal-box h3 { font-size: 19px; margin: 14px 0 4px; color: var(--ink); }
+.modal-box p { margin-bottom: 8px; }
+@keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 13; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; white-space: nowrap; }
+
+@media (min-width: 640px) {
+  .modal { align-items: center; }
+  .modal-box { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ===== Imagine City Splash Screen ===== */
+
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.8s ease-in-out;
+}
+
+.splash-screen.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-logo {
+  width: 75%;
+  max-width: 320px;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  animation:
+    logoFadeIn 1.2s ease-out forwards,
+    logoFloat 3s ease-in-out infinite;
+}
+
+@keyframes logoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}

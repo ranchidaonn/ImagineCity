@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1526" />
+  <title>Imagine City — คืนสุดท้ายก่อนสีจะหายไป</title>
+  <meta name="description" content="ควิซผจญภัยของ School of Digital Media: เธอคือนักเดินทางแบบไหนใน Imagine City" />
+  <link rel="preload" href="assets/eye.png" as="image" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="intro">
+  <div class="splash-screen" id="splashScreen">
+  <img
+    class="splash-logo"
+    src="assets/Imagine City.png"
+    alt="Imagine City"
+  >
+</div>
+
+<script>
+  const splash = document.getElementById("splashScreen");
+
+  function closeSplash() {
+    if (splash.classList.contains("is-hidden")) return;
+
+    clearTimeout(splashTimer);
+    splash.classList.add("is-hidden");
+
+    setTimeout(() => {
+      splash.remove();
+    }, 800);
+  }
+
+  const splashTimer = setTimeout(closeSplash, 5000);
+
+  splash.addEventListener("click", closeSplash);
+</script>
+
+  <main id="screen" aria-live="polite"></main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
